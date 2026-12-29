@@ -1,0 +1,8 @@
+numpy
+streamlit
+plotly
+pandas
+openpyxl
+XlsxWriter
+trimesh
+pytest

@@ -1,0 +1,61 @@
+# Linac gravity simulator
+
+A simple mechanical linac model for studying how gravity (gantry sag and
+collimator errors) changes the radiation field size, position and rotation.
+
+## Install and run
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+pytest
+streamlit run app.py
+```
+
+## Layout
+
+| File | Purpose | Status |
+|---|---|---|
+| `app.py` | Streamlit user interface | Basic inputs and beam's-eye view |
+| `linac_sim/config.py` | Machine dimensions and settings | Done |
+| `linac_sim/geometry.py` | All coordinate math | Done |
+| `linac_sim/views.py` | Plotly figures | Beam's-eye view only |
+| `linac_sim/phantom.py` | Default box and STL import | Draft, not in the UI yet |
+| `linac_sim/imaging.py` | Panel image and overlay | To do |
+| `linac_sim/io_excel.py` | Excel import and export | To do |
+| `tests/` | Hand-calculated checks | Geometry only |
+
+## Conventions
+
+**Fixed coordinates** (cm, origin at isocentre), standing at the foot of the
+couch facing the gantry:
+
+- +X is to the right (B side); -X is the A side
+- +Y is toward the gantry (G); -Y is away from it (T)
+- +Z is up
+
+**Angles** (degrees)
+
+- Gantry: 0 is on top, 90 is to the right (clockwise facing the gantry)
+- Collimator: positive is counter-clockwise seen from the source (IEC 61217)
+- Couch: positive is counter-clockwise seen from above (IEC 61217)
+
+**Field edges** `jaw_g`, `jaw_t`, `mlc_a`, `mlc_b` are distances from the
+central axis at the isocentre plane. Positive means away from the axis.
+
+**Errors:** `actual = nominal * gain + offset`. Angles are first wrapped to
+(-180, 180].
+
+**Gantry sag** is a tilt angle of the head, entered at gantry 0, 90, 180 and 270
+and linearly interpolated. Positive moves the field toward G, at every gantry
+angle. So gravity droop is normally positive at 0 and negative at 180.
+
+## Modelling assumptions to check
+
+- The head tilts about a point set by `sag_pivot_y` and `sag_pivot_z` in
+  `config.py`. The default is the source, giving a shift of `SAD * tan(sag)`.
+  This choice strongly affects the shift: a pivot level with the isocentre gives
+  almost none. Set it to match your machine or your measurements.
+- The imaging panel rotates with the gantry but does not sag.
+- MLC banks are straight edges, like jaws.
