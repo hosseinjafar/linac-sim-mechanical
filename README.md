@@ -24,7 +24,7 @@ streamlit run app.py
 | `linac_sim/views.py` | Plotly figures | Done |
 | `linac_sim/viewer.py` | 3D plot that keeps your camera angle | Done |
 | `linac_sim/phantom.py` | Default box with BBs and STL import | Done |
-| `linac_sim/imaging.py` | Panel image and overlay | To do |
+| `linac_sim/imaging.py` | Panel image and overlay | Image done, overlay to do |
 | `linac_sim/io_excel.py` | Excel import and export | To do |
 | `tests/` | Hand-calculated checks | Geometry and 3D scene |
 
@@ -64,3 +64,6 @@ angle.
   almost none. Set it to match your machine or your measurements.
 - The imaging panel rotates with the gantry but does not sag.
 - MLC banks are straight edges, like jaws.
+- The panel image is primary beam only: no scatter, penumbra or inverse-square
+  falloff, and the couch does not attenuate. Attenuation values and BB size are
+  set in `imaging.py`.

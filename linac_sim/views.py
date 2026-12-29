@@ -24,6 +24,31 @@ def beams_eye_view(nominal_corners, actual_corners):
     return figure
 
 
+def panel_view(image, centers, nominal_corners):
+    """Panel image with the nominal field outline: B to the right, G at the top."""
+    figure = go.Figure(go.Heatmap(
+        x=centers, y=centers, z=image.round(3),
+        zmin=0, zmax=1, colorscale="gray", showscale=False, name="Panel",
+    ))
+    closed = list(nominal_corners) + [nominal_corners[0]]
+    figure.add_trace(go.Scatter(
+        x=[c[0] for c in closed],
+        y=[c[1] for c in closed],
+        mode="lines",
+        name="Nominal",
+        line={"dash": "dash", "color": "#f2c200"},
+        showlegend=True,
+    ))
+    half = centers[-1] + (centers[1] - centers[0]) / 2
+    figure.update_xaxes(title="A  <  X on panel (cm)  >  B", range=[-half, half], constrain="domain")
+    figure.update_yaxes(
+        title="T  <  Y on panel (cm)  >  G",
+        range=[-half, half], scaleanchor="x", scaleratio=1, constrain="domain",
+    )
+    figure.update_layout(height=600, uirevision="panel")
+    return figure
+
+
 # Axis ranges are fixed so the scale does not jump when parts move
 RANGES = {"x": (-150, 150), "y": (-170, 170), "z": (-135, 135)}
 

@@ -5,7 +5,7 @@ import io
 import pandas as pd
 import streamlit as st
 
-from linac_sim import geometry, phantom, viewer, views
+from linac_sim import geometry, imaging, phantom, viewer, views
 from linac_sim.config import SAG_TABLE_ANGLES, Machine, Param, Settings
 from linac_sim.scene import build_scene
 
@@ -93,8 +93,6 @@ with plot_column:
     view = st.radio("View", list(views.CAMERAS), horizontal=True)
     viewer.show(views.linac_3d(scene, view), key="view3d")
     st.caption("Drag to rotate, scroll to zoom. Click a legend entry to hide a part.")
-    st.subheader("Beam's-eye view at the isocentre plane")
-    st.plotly_chart(views.beams_eye_view(nominal_corners, actual_corners))
 with table_column:
     st.subheader("Field")
     table = pd.DataFrame({
@@ -104,3 +102,19 @@ with table_column:
     table["Difference"] = table["Actual"] - table["Nominal"]
     st.dataframe(table.style.format("{:.3f}"))
     st.metric("Sag at this gantry angle (deg)", f"{sag:.3f}")
+
+iso_column, panel_column = st.columns(2)
+with iso_column:
+    st.subheader("Beam's-eye view at the isocentre plane")
+    st.plotly_chart(views.beams_eye_view(nominal_corners, actual_corners))
+with panel_column:
+    st.subheader("Beam's-eye view on the imaging panel")
+    if not phantom_mesh.is_watertight:
+        st.warning("The STL surface has holes, so the panel image may be wrong.")
+    image = imaging.simulate_panel_image(machine, actual, sag, phantom_mesh, bbs)
+    panel_z = machine.sad - machine.sdd
+    st.plotly_chart(views.panel_view(
+        image,
+        imaging.pixel_centers(machine),
+        geometry.field_on_plane(machine, nominal, z=panel_z),
+    ))
