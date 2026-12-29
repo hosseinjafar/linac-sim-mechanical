@@ -17,14 +17,16 @@ streamlit run app.py
 
 | File | Purpose | Status |
 |---|---|---|
-| `app.py` | Streamlit user interface | Basic inputs and beam's-eye view |
+| `app.py` | Streamlit user interface | 3D view, beam's-eye view, field table |
 | `linac_sim/config.py` | Machine dimensions and settings | Done |
 | `linac_sim/geometry.py` | All coordinate math | Done |
-| `linac_sim/views.py` | Plotly figures | Beam's-eye view only |
-| `linac_sim/phantom.py` | Default box and STL import | Draft, not in the UI yet |
+| `linac_sim/scene.py` | Shapes shown in 3D | Done |
+| `linac_sim/views.py` | Plotly figures | Done |
+| `linac_sim/viewer.py` | 3D plot that keeps your camera angle | Done |
+| `linac_sim/phantom.py` | Default box with BBs and STL import | Done |
 | `linac_sim/imaging.py` | Panel image and overlay | To do |
 | `linac_sim/io_excel.py` | Excel import and export | To do |
-| `tests/` | Hand-calculated checks | Geometry only |
+| `tests/` | Hand-calculated checks | Geometry and 3D scene |
 
 ## Conventions
 

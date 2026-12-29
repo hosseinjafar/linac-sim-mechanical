@@ -23,4 +23,75 @@ def beams_eye_view(nominal_corners, actual_corners):
     figure.update_layout(height=600, uirevision="bev")
     return figure
 
-# TODO: 3D view of gantry, collimator, couch, phantom, panel and beam
+
+# Axis ranges are fixed so the scale does not jump when parts move
+RANGES = {"x": (-150, 150), "y": (-170, 170), "z": (-135, 135)}
+
+# name: (camera eye, up direction, projection)
+CAMERAS = {
+    "3D": ((-1.3, -1.4, 0.7), (0, 0, 1), "perspective"),
+    "Front (facing gantry)": ((0, -2, 0), (0, 0, 1), "orthographic"),
+    "Side (from B)": ((2, 0, 0), (0, 0, 1), "orthographic"),
+    "Top": ((0, 0, 2), (0, 1, 0), "orthographic"),
+}
+
+
+def _camera(name):
+    eye, up, projection = CAMERAS[name]
+    return {
+        "eye": dict(zip("xyz", eye)),
+        "up": dict(zip("xyz", up)),
+        "center": {"x": 0, "y": 0, "z": 0},
+        "projection": {"type": projection},
+    }
+
+
+def _xyz(points):
+    return {"x": points[:, 0], "y": points[:, 1], "z": points[:, 2]}
+
+
+def linac_3d(scene, view="3D"):
+    figure = go.Figure()
+    for part in scene.parts:
+        vertices, faces = part.mesh.vertices, part.mesh.faces
+        figure.add_trace(go.Mesh3d(
+            **_xyz(vertices),
+            i=faces[:, 0], j=faces[:, 1], k=faces[:, 2],
+            color=part.color, opacity=part.opacity, flatshading=True,
+            name=part.name, hoverinfo="name", showlegend=True,
+        ))
+    for line in scene.lines:
+        figure.add_trace(go.Scatter3d(
+            **_xyz(line.points), mode="lines", name=line.name,
+            line={"color": line.color, "width": 5, "dash": line.dash},
+        ))
+    figure.add_trace(go.Scatter3d(
+        **_xyz(scene.source[None]), mode="markers", name="Source",
+        marker={"color": "#d64545", "size": 5},
+    ))
+    if scene.bbs is not None:
+        figure.add_trace(go.Scatter3d(
+            **_xyz(scene.bbs), mode="markers", name="BBs",
+            marker={"color": "#111111", "size": 3},
+        ))
+    # Room directions
+    figure.add_trace(go.Scatter3d(
+        x=[-70, 70, 0, 0], y=[0, 0, 70, -70], z=[0, 0, 0, 0],
+        mode="text", text=["A", "B", "G", "T"], textfont={"size": 18},
+        hoverinfo="skip", showlegend=False,
+    ))
+
+    span = max(high - low for low, high in RANGES.values())
+    axes = {f"{a}axis": {"range": list(r), "title": f"{a.upper()} (cm)"} for a, r in RANGES.items()}
+    ratio = {a: (high - low) / span for a, (low, high) in RANGES.items()}
+    if CAMERAS[view][2] == "orthographic":
+        ratio = {a: 1.4 * r for a, r in ratio.items()}  # flat views look small otherwise
+    figure.update_layout(
+        height=700,
+        margin={"l": 0, "r": 0, "t": 30, "b": 0},
+        # Keeps the mouse-adjusted camera until another view is chosen
+        uirevision=view,
+        scene={**axes, "aspectmode": "manual", "aspectratio": ratio, "camera": _camera(view)},
+        legend={"itemsizing": "constant"},
+    )
+    return figure

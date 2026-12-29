@@ -1,10 +1,13 @@
 """Run with: streamlit run app.py"""
 
+import io
+
 import pandas as pd
 import streamlit as st
 
-from linac_sim import geometry, views
+from linac_sim import geometry, phantom, viewer, views
 from linac_sim.config import SAG_TABLE_ANGLES, Machine, Param, Settings
+from linac_sim.scene import build_scene
 
 st.set_page_config(page_title="Linac gravity simulator", layout="wide")
 st.title("Linac gravity simulator")
@@ -19,6 +22,10 @@ LABELS = {
     "jaw_t": "Jaw T (cm)",
     "mlc_a": "MLC A (cm)",
     "mlc_b": "MLC B (cm)",
+    "couch_x": "Couch X, lateral, + to B (cm)",
+    "couch_y": "Couch Y, long, + to G (cm)",
+    "couch_z": "Couch Z, + up (cm)",
+    "couch_rotation": "Couch rotation (deg)",
 }
 
 inputs = {}
@@ -44,6 +51,17 @@ with st.sidebar:
         st.number_input(f"At gantry {angle}", value=0.0, step=0.1, format="%.3f")
         for angle in SAG_TABLE_ANGLES
     )
+    st.header("Phantom")
+    stl_file = st.file_uploader("STL file (default: 10 cm box with BBs)", type="stl")
+    stl_in_mm = st.checkbox("STL units are mm", value=True)
+
+phantom_mesh, bbs = phantom.default_box(), phantom.default_bbs()
+if stl_file is not None:
+    try:
+        phantom_mesh = phantom.load_stl(io.BytesIO(stl_file.getvalue()), stl_in_mm)
+        bbs = None
+    except Exception as error:  # a bad file can fail in many ways
+        st.error(f"Could not read the STL file, showing the default box. {error}")
 
 settings = Settings(sag_table=sag_table, **inputs)
 actual = geometry.actual_values(settings)
@@ -57,6 +75,13 @@ actual_corners = geometry.field_on_plane(machine, actual, sag)
 
 plot_column, table_column = st.columns([2, 1])
 with plot_column:
+    st.subheader("3D view")
+    scene = build_scene(
+        machine, actual, sag, nominal["gantry"], phantom_mesh, bbs
+    )
+    view = st.radio("View", list(views.CAMERAS), horizontal=True)
+    viewer.show(views.linac_3d(scene, view), key="view3d")
+    st.caption("Drag to rotate, scroll to zoom. Click a legend entry to hide a part.")
     st.subheader("Beam's-eye view at the isocentre plane")
     st.plotly_chart(views.beams_eye_view(nominal_corners, actual_corners))
 with table_column:
