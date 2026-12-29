@@ -51,10 +51,17 @@ def sag_angle(gantry_deg, sag_table):
     return float(np.interp(gantry_deg, SAG_TABLE_ANGLES, sag_table, period=360))
 
 
-def apply_sag(points, sag_deg, machine: Machine):
-    """Tilt head points about the pivot, giving gantry coordinates."""
+def apply_sag(points, sag_deg, gantry_deg, machine: Machine):
+    """Droop head points toward the floor about the pivot, giving gantry coordinates.
+
+    The floor direction depends on the gantry angle: a positive sag tilts the
+    beam toward G at gantry 0, toward T at 180, and sideways (down in the room)
+    at 90 and 270.
+    """
     pivot = np.array([0.0, machine.sag_pivot_y, machine.sag_pivot_z])
-    return (np.asarray(points) - pivot) @ rot_x(sag_deg).T + pivot
+    gantry = np.radians(gantry_deg)
+    rotation = rot_y(-sag_deg * np.sin(gantry)) @ rot_x(sag_deg * np.cos(gantry))
+    return (np.asarray(points) - pivot) @ rotation.T + pivot
 
 
 def gantry_to_fixed(points, gantry_deg):
@@ -66,9 +73,9 @@ def couch_to_fixed(points, x, y, z, rotation_deg):
     return (np.asarray(points) + [x, y, z]) @ rot_z(rotation_deg).T
 
 
-def source_position(machine: Machine, sag_deg):
+def source_position(machine: Machine, sag_deg, gantry_deg):
     """Source position in gantry coordinates."""
-    return apply_sag([0.0, 0.0, machine.sad], sag_deg, machine)
+    return apply_sag([0.0, 0.0, machine.sad], sag_deg, gantry_deg, machine)
 
 
 def field_corners(jaw_g, jaw_t, mlc_a, mlc_b):
@@ -100,8 +107,11 @@ def field_on_plane(machine: Machine, actual: dict, sag_deg=0.0, z=0.0):
         actual["jaw_g"], actual["jaw_t"], actual["mlc_a"], actual["mlc_b"]
     )
     head = corners @ rot_z(actual["collimator"]).T
+    gantry = actual["gantry"]
     return project_to_plane(
-        source_position(machine, sag_deg), apply_sag(head, sag_deg, machine), z
+        source_position(machine, sag_deg, gantry),
+        apply_sag(head, sag_deg, gantry, machine),
+        z,
     )
 
 

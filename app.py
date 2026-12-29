@@ -38,6 +38,7 @@ with st.sidebar:
     with st.expander("Gantry"):
         inputs["gantry"] = param_inputs("gantry", "Angle (deg)")
         with st.expander("Sag (deg)"):
+            st.caption("Droop toward the floor. Enter positive values.")
             sag_table = tuple(
                 st.number_input(
                     f"At gantry {angle}", value=0.0, step=0.1, format="%.3f"

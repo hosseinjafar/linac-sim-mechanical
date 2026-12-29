@@ -83,7 +83,7 @@ def build_scene(machine: Machine, actual, sag_deg, nominal_gantry, phantom, bbs=
         return geometry.gantry_to_fixed(points, gantry)
 
     def sagging(points):
-        return rigid(geometry.apply_sag(points, sag_deg, machine))
+        return rigid(geometry.apply_sag(points, sag_deg, gantry, machine))
 
     def rotated_head(points):
         return sagging(points @ geometry.rot_z(actual["collimator"]).T)
@@ -136,7 +136,7 @@ def build_scene(machine: Machine, actual, sag_deg, nominal_gantry, phantom, bbs=
         scene.bbs = on_couch(bbs)
 
     # Beam
-    source = geometry.source_position(machine, sag_deg)
+    source = geometry.source_position(machine, sag_deg, gantry)
     iso_field = geometry.field_on_plane(machine, actual, sag_deg)
     panel_field = geometry.field_on_plane(machine, actual, sag_deg, z=panel_z)
     scene.source = rigid(source)
@@ -150,7 +150,7 @@ def build_scene(machine: Machine, actual, sag_deg, nominal_gantry, phantom, bbs=
         scene.lines.append(Line(name, rigid(np.vstack([corners, corners[:1]])), "#b08900"))
 
     axis_end = geometry.project_to_plane(
-        source, geometry.apply_sag(np.zeros((1, 3)), sag_deg, machine), panel_z
+        source, geometry.apply_sag(np.zeros((1, 3)), sag_deg, gantry, machine), panel_z
     )[0]
     scene.lines.append(Line("Beam axis", rigid(np.array([source, axis_end])), "#d64545"))
     nominal_axis = np.array([[0, 0, machine.sad], [0, 0, panel_z]])

@@ -49,9 +49,12 @@ central axis at the isocentre plane. Positive means away from the axis.
 **Errors:** `actual = nominal * gain + offset`. Angles are first wrapped to
 (-180, 180].
 
-**Gantry sag** is a tilt angle of the head, entered at gantry 0, 90, 180 and 270
-and linearly interpolated. Positive moves the field toward G, at every gantry
-angle. So gravity droop is normally positive at 0 and negative at 180.
+**Gantry sag** is how far the head droops toward the floor (a tilt angle),
+entered at gantry 0, 90, 180 and 270 and linearly interpolated. Enter positive
+values; the direction follows from the gantry angle. The field moves toward G at
+gantry 0, toward T at 180, and down in the room at 90 (toward B) and 270
+(toward A). In between, the two components scale with cos and sin of the gantry
+angle.
 
 ## Modelling assumptions to check
 
