@@ -15,42 +15,52 @@ st.title("Linac gravity simulator")
 machine = Machine()
 defaults = Settings()
 
-LABELS = {
-    "gantry": "Gantry (deg)",
-    "collimator": "Collimator (deg)",
-    "jaw_g": "Jaw G (cm)",
-    "jaw_t": "Jaw T (cm)",
-    "mlc_a": "MLC A (cm)",
-    "mlc_b": "MLC B (cm)",
-    "couch_x": "Couch X, lateral, + to B (cm)",
-    "couch_y": "Couch Y, long, + to G (cm)",
-    "couch_z": "Couch Z, + up (cm)",
-    "couch_rotation": "Couch rotation (deg)",
-}
+def param_inputs(name, label):
+    with st.expander(label):
+        return Param(
+            st.number_input(
+                "Nominal",
+                value=float(getattr(defaults, name).nominal),
+                key=f"{name}_nominal",
+            ),
+            st.number_input(
+                "Offset", value=0.0, step=0.1, format="%.3f", key=f"{name}_offset"
+            ),
+            st.number_input(
+                "Gain", value=1.0, step=0.001, format="%.3f", key=f"{name}_gain"
+            ),
+        )
+
 
 inputs = {}
 with st.sidebar:
     st.header("Settings")
-    for name, label in LABELS.items():
-        with st.expander(label, expanded=name in ("gantry", "collimator")):
-            inputs[name] = Param(
+    with st.expander("Gantry"):
+        inputs["gantry"] = param_inputs("gantry", "Angle (deg)")
+        with st.expander("Sag (deg)"):
+            sag_table = tuple(
                 st.number_input(
-                    "Nominal",
-                    value=float(getattr(defaults, name).nominal),
-                    key=f"{name}_nominal",
-                ),
-                st.number_input(
-                    "Offset", value=0.0, step=0.1, format="%.3f", key=f"{name}_offset"
-                ),
-                st.number_input(
-                    "Gain", value=1.0, step=0.001, format="%.3f", key=f"{name}_gain"
-                ),
+                    f"At gantry {angle}", value=0.0, step=0.1, format="%.3f"
+                )
+                for angle in SAG_TABLE_ANGLES
             )
-    st.header("Gantry sag (deg)")
-    sag_table = tuple(
-        st.number_input(f"At gantry {angle}", value=0.0, step=0.1, format="%.3f")
-        for angle in SAG_TABLE_ANGLES
-    )
+    with st.expander("Collimators"):
+        for name, label in (
+            ("jaw_g", "Jaw G (cm)"),
+            ("jaw_t", "Jaw T (cm)"),
+            ("mlc_a", "MLC A (cm)"),
+            ("mlc_b", "MLC B (cm)"),
+            ("collimator", "Collimator rotation (deg)"),
+        ):
+            inputs[name] = param_inputs(name, label)
+    with st.expander("Couch"):
+        for name, label in (
+            ("couch_x", "Couch X, lateral, + to B (cm)"),
+            ("couch_y", "Couch Y, long, + to G (cm)"),
+            ("couch_z", "Couch Z, + up (cm)"),
+            ("couch_rotation", "Couch rotation (deg)"),
+        ):
+            inputs[name] = param_inputs(name, label)
     st.header("Phantom")
     stl_file = st.file_uploader("STL file (default: 10 cm box with BBs)", type="stl")
     stl_in_mm = st.checkbox("STL units are mm", value=True)
