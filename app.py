@@ -32,6 +32,58 @@ def param_inputs(name, label):
         )
 
 
+def number_row(prefix, labels, defaults, **options):
+    return tuple(
+        st.number_input(label, value=float(value), key=f"{prefix}_{label}", **options)
+        for label, value in zip(labels, defaults)
+    )
+
+
+def phantom_inputs():
+    """Return the mesh and BBs of the chosen shape, placed on the couch."""
+    with st.expander("Shape"):
+        shape = st.radio("Shape", ("Cube", "Cylinder"), horizontal=True)
+        size_options = {"min_value": 0.1, "step": 0.5}
+        if shape == "Cube":
+            length, width, height = number_row(
+                shape, ("Length (cm)", "Width (cm)", "Height (cm)"), (10, 10, 10),
+                **size_options,
+            )
+            mesh = phantom.box(width, length, height)
+            auto_bbs = phantom.box_bbs(width, length, height)
+            rest_height = height / 2
+        else:
+            length, width = number_row(
+                shape, ("Length (cm)", "Width (cm)"), (10, 10), **size_options
+            )
+            mesh = phantom.cylinder(length, width)
+            auto_bbs = phantom.cylinder_bbs(length)
+            rest_height = width / 2
+        with st.expander("Center position (cm)"):
+            st.caption(
+                "x from the couch central axis (+ to B), y from the couch origin "
+                f"(+ to G), z above the couch surface ({rest_height:g} rests on it)."
+            )
+            center = number_row("center", ("x", "y", "z"), (0, 0, 5), step=0.5)
+        with st.expander("Rotation (deg)"):
+            st.caption("About the phantom centre: x first, then y, then z.")
+            rotation = number_row("rot", ("Rot x", "Rot y", "Rot z"), (0, 0, 0), step=1.0)
+        with st.expander("BB positions (cm)"):
+            st.caption(
+                "From the phantom centre, before rotation. Add or delete rows as "
+                "needed. Changing the shape or size resets the table."
+            )
+            table = st.data_editor(
+                pd.DataFrame(auto_bbs, columns=["x", "y", "z"]),
+                num_rows="dynamic",
+                hide_index=True,
+                key=f"bbs_{shape}_{auto_bbs.tolist()}",
+            )
+    mesh.vertices = phantom.place(mesh.vertices, center, rotation)
+    bbs = phantom.place(table.dropna().to_numpy(float), center, rotation)
+    return mesh, bbs
+
+
 inputs = {}
 with st.sidebar:
     st.header("Settings")
@@ -63,16 +115,17 @@ with st.sidebar:
         ):
             inputs[name] = param_inputs(name, label)
     st.header("Phantom")
-    stl_file = st.file_uploader("STL file (default: 10 cm box with BBs)", type="stl")
+    phantom_mesh, bbs = phantom_inputs()
+    couch_surface = phantom.COUCH_SURFACE_Z
+    stl_file = st.file_uploader("STL file (replaces the shape above)", type="stl")
     stl_in_mm = st.checkbox("STL units are mm", value=True)
 
-phantom_mesh, bbs = phantom.default_box(), phantom.default_bbs()
 if stl_file is not None:
     try:
         phantom_mesh = phantom.load_stl(io.BytesIO(stl_file.getvalue()), stl_in_mm)
-        bbs = None
+        bbs, couch_surface = None, None
     except Exception as error:  # a bad file can fail in many ways
-        st.error(f"Could not read the STL file, showing the default box. {error}")
+        st.error(f"Could not read the STL file, showing the chosen shape. {error}")
 
 settings = Settings(sag_table=sag_table, **inputs)
 actual = geometry.actual_values(settings)
@@ -88,7 +141,7 @@ plot_column, table_column = st.columns([2, 1])
 with plot_column:
     st.subheader("3D view")
     scene = build_scene(
-        machine, actual, sag, nominal["gantry"], phantom_mesh, bbs
+        machine, actual, sag, nominal["gantry"], phantom_mesh, bbs, couch_surface
     )
     view = st.radio("View", list(views.CAMERAS), horizontal=True)
     viewer.show(views.linac_3d(scene, view), key="view3d")

@@ -23,10 +23,20 @@ streamlit run app.py
 | `linac_sim/scene.py` | Shapes shown in 3D | Done |
 | `linac_sim/views.py` | Plotly figures | Done |
 | `linac_sim/viewer.py` | 3D plot that keeps your camera angle | Done |
-| `linac_sim/phantom.py` | Default box with BBs and STL import | Done |
+| `linac_sim/phantom.py` | Cube and cylinder with BBs, STL import | Done |
 | `linac_sim/imaging.py` | Panel image and overlay | Image done, overlay to do |
 | `linac_sim/io_excel.py` | Excel import and export | To do |
 | `tests/` | Hand-calculated checks | Geometry and 3D scene |
+
+## Phantom
+
+Choose a cube (length along the couch, width, height) or a cylinder (length,
+diameter; lying along the couch, tip toward G). The centre is given as x from
+the couch central axis, y from the couch origin and z above the couch surface,
+which is 5 cm below the isocentre with the couch at zero. Rotations are about the
+phantom centre: couch x, then y, then z. BB positions are measured from the
+phantom centre and move and rotate with it. An uploaded STL file is centred on
+the couch origin, and these controls do not apply to it.
 
 ## Conventions
 

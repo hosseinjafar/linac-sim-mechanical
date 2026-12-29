@@ -70,8 +70,13 @@ def _blades(machine, actual):
     ]
 
 
-def build_scene(machine: Machine, actual, sag_deg, nominal_gantry, phantom, bbs=None):
-    """phantom is a trimesh mesh in couch coordinates; bbs are points in the same."""
+def build_scene(
+    machine: Machine, actual, sag_deg, nominal_gantry, phantom, bbs=None, couch_surface=None
+):
+    """phantom is a trimesh mesh in couch coordinates; bbs are points in the same.
+
+    The couch top is at couch_surface, or under the phantom if that is not given.
+    """
     scene = Scene()
     gantry = actual["gantry"]
     panel_z = machine.sad - machine.sdd
@@ -125,7 +130,7 @@ def build_scene(machine: Machine, actual, sag_deg, nominal_gantry, phantom, bbs=
         add(name, _moved(mesh, rotated_head), color)
 
     # Couch and phantom
-    couch_top = phantom.bounds[0][2]
+    couch_top = phantom.bounds[0][2] if couch_surface is None else couch_surface
     floor = FLOOR_Z - actual["couch_z"]  # the pedestal stays on the floor
     add("Couch top", _moved(_box((-26, 26), (-150, 30), (couch_top - 4, couch_top)), on_couch),
         "#486581")
