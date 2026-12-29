@@ -1,7 +1,9 @@
-# Linac gravity simulator
+****# Linac gravity simulator
 
 A simple mechanical linac model for studying how gravity (gantry sag and
 collimator errors) changes the radiation field size, position and rotation.
+
+![[data/image.png]]
 
 ## Install and run
 
