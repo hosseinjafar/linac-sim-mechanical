@@ -9,7 +9,7 @@ SAG_TABLE_ANGLES = (0, 90, 180, 270)
 class Machine:
     sad: float = 100.0  # source to isocentre
     sdd: float = 160.0  # source to imaging panel
-    panel_size: float = 24.0
+    panel_size: float = 40.0
     # Source to MLC and jaws; only used to draw them in 3D
     mlc_distance: float = 35.0
     jaw_distance: float = 47.0

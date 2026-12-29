@@ -100,12 +100,12 @@ def build_scene(machine: Machine, actual, sag_deg, nominal_gantry, phantom, bbs=
     drum.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
     drum.apply_translation([0, 140, 0])
     add("Gantry drum", _moved(drum, rigid), "#9aa5b1")
+    half = machine.panel_size / 2
     panel_arm = trimesh.util.concatenate([
-        _box((-5, 5), (12, 122), (panel_z - 6, panel_z - 2)),
+        _box((-5, 5), (half, 122), (panel_z - 6, panel_z - 2)),
         _box((-5, 5), (112, 122), (panel_z - 6, -40)),  # joins the drum
     ])
     add("Panel arm", _moved(panel_arm, rigid), "#7b8794")
-    half = machine.panel_size / 2
     add("Imaging panel", _moved(_box((-half, half), (-half, half), (panel_z - 2, panel_z)), rigid),
         "#2f9e44", 0.8)
 
