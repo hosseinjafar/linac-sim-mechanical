@@ -1,7 +1,9 @@
 """Run with: streamlit run app.py"""
 
 import io
+from dataclasses import replace
 
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -188,3 +190,39 @@ with panel_column:
         imaging.pixel_centers(machine),
         geometry.field_on_plane(machine, nominal, z=panel_z),
     ))
+
+
+def opposed_image(name):
+    """Panel image with one set angle turned by 180 degrees."""
+    param = getattr(settings, name)
+    turned = replace(settings, **{name: replace(param, nominal=param.nominal + 180)})
+    values = geometry.actual_values(turned)
+    turned_sag = geometry.sag_angle(values["gantry"], settings.sag_table)
+    return imaging.simulate_panel_image(machine, values, turned_sag, phantom_mesh, bbs)
+
+
+outline = geometry.field_on_plane(machine, nominal, z=panel_z)
+gantry_column, collimator_column = st.columns(2)
+for column, name, title, second in (
+    (
+        gantry_column, "gantry", "Gantry α and α + 180°",
+        # The panel turns with the gantry, so mirror to line up the phantom
+        np.fliplr(opposed_image("gantry")),
+    ),
+    (
+        collimator_column, "collimator", "Collimator θ and θ + 180°",
+        opposed_image("collimator"),
+    ),
+):
+    with column:
+        st.subheader(title)
+        st.plotly_chart(
+            views.overlay_view(
+                imaging.overlay_images(image, second),
+                imaging.pixel_centers(machine),
+                outline,
+            ),
+            key=f"overlay_{name}",
+        )
+        mirrored = ", mirrored A–B" if name == "gantry" else ""
+        st.caption(f"Red: current angle. Cyan: +180°{mirrored}. Grey or white: both agree.")

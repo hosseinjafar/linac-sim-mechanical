@@ -26,7 +26,7 @@ streamlit run app.py
 | `linac_sim/views.py` | Plotly figures | Done |
 | `linac_sim/viewer.py` | 3D plot that keeps your camera angle | Done |
 | `linac_sim/phantom.py` | Cube and cylinder with BBs, STL import | Done |
-| `linac_sim/imaging.py` | Panel image and overlay | Image done, overlay to do |
+| `linac_sim/imaging.py` | Panel image and overlay | Done |
 | `linac_sim/io_excel.py` | Excel import and export | To do |
 | `tests/` | Hand-calculated checks | Geometry and 3D scene |
 

@@ -120,5 +120,8 @@ def simulate_panel_image(
 
 
 def overlay_images(first, second):
-    """Return an RGB array comparing two panel images."""
-    raise NotImplementedError
+    """Return an RGB array comparing two panel images.
+
+    The first image is red and the second cyan, so where they agree is grey.
+    """
+    return np.stack([first, second, second], axis=-1)

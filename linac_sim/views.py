@@ -30,6 +30,20 @@ def panel_view(image, centers, nominal_corners):
         x=centers, y=centers, z=image.round(3),
         zmin=0, zmax=1, colorscale="gray", showscale=False, name="Panel",
     ))
+    return _finish_panel(figure, centers, nominal_corners, "panel")
+
+
+def overlay_view(rgb, centers, nominal_corners):
+    """Two superimposed panel images with the nominal field outline."""
+    step = centers[1] - centers[0]
+    figure = go.Figure(go.Image(
+        z=(rgb * 255).round().astype("uint8"),
+        x0=centers[0], dx=step, y0=centers[0], dy=step,
+    ))
+    return _finish_panel(figure, centers, nominal_corners, "overlay")
+
+
+def _finish_panel(figure, centers, nominal_corners, revision):
     closed = list(nominal_corners) + [nominal_corners[0]]
     figure.add_trace(go.Scatter(
         x=[c[0] for c in closed],
@@ -45,7 +59,7 @@ def panel_view(image, centers, nominal_corners):
         title="T  <  Y on panel (cm)  >  G",
         range=[-half, half], scaleanchor="x", scaleratio=1, constrain="domain",
     )
-    figure.update_layout(height=600, uirevision="panel")
+    figure.update_layout(height=600, uirevision=revision)
     return figure
 
 
