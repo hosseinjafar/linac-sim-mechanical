@@ -39,8 +39,8 @@ def number_row(prefix, labels, defaults, **options):
     )
 
 
-def phantom_inputs():
-    """Return the mesh and BBs of the chosen shape, placed on the couch."""
+def shape_inputs():
+    """Return the mesh and BBs of the chosen shape, centred on the origin."""
     with st.expander("Shape"):
         shape = st.radio("Shape", ("Cube", "Cylinder"), horizontal=True)
         size_options = {"min_value": 0.1, "step": 0.5}
@@ -51,23 +51,12 @@ def phantom_inputs():
             )
             mesh = phantom.box(width, length, height)
             auto_bbs = phantom.box_bbs(width, length, height)
-            rest_height = height / 2
         else:
             length, width = number_row(
                 shape, ("Length (cm)", "Width (cm)"), (10, 10), **size_options
             )
             mesh = phantom.cylinder(length, width)
             auto_bbs = phantom.cylinder_bbs(length)
-            rest_height = width / 2
-        with st.expander("Center position (cm)"):
-            st.caption(
-                "x from the couch central axis (+ to B), y from the couch origin "
-                f"(+ to G), z above the couch surface ({rest_height:g} rests on it)."
-            )
-            center = number_row("center", ("x", "y", "z"), (0, 0, 5), step=0.5)
-        with st.expander("Rotation (deg)"):
-            st.caption("About the phantom centre: x first, then y, then z.")
-            rotation = number_row("rot", ("Rot x", "Rot y", "Rot z"), (0, 0, 0), step=1.0)
         with st.expander("BB positions (cm)"):
             st.caption(
                 "From the phantom centre, before rotation. Add or delete rows as "
@@ -79,9 +68,25 @@ def phantom_inputs():
                 hide_index=True,
                 key=f"bbs_{shape}_{auto_bbs.tolist()}",
             )
-    mesh.vertices = phantom.place(mesh.vertices, center, rotation)
-    bbs = phantom.place(table.dropna().to_numpy(float), center, rotation)
-    return mesh, bbs
+    return mesh, table.dropna().to_numpy(float)
+
+
+def placement_inputs(prefix, rest_height, default_z):
+    with st.expander("Center position (cm)"):
+        st.caption(
+            "x from the couch central axis (+ to B), y from the couch origin "
+            f"(+ to G), z above the couch surface ({rest_height:g} rests on it "
+            "when not rotated)."
+        )
+        center = number_row(
+            f"{prefix}center", ("x", "y", "z"), (0, 0, default_z), step=0.5
+        )
+    with st.expander("Rotation (deg)"):
+        st.caption("About the phantom centre: x first, then y, then z.")
+        rotation = number_row(
+            f"{prefix}rot", ("Rot x", "Rot y", "Rot z"), (0, 0, 0), step=1.0
+        )
+    return center, rotation
 
 
 inputs = {}
@@ -115,17 +120,28 @@ with st.sidebar:
         ):
             inputs[name] = param_inputs(name, label)
     st.header("Phantom")
-    phantom_mesh, bbs = phantom_inputs()
-    couch_surface = phantom.COUCH_SURFACE_Z
+    phantom_mesh, bbs = shape_inputs()
+    # Filled after the upload, but shown above it
+    placement = st.container()
     stl_file = st.file_uploader("STL file (replaces the shape above)", type="stl")
     stl_in_mm = st.checkbox("STL units are mm", value=True)
 
-if stl_file is not None:
-    try:
-        phantom_mesh = phantom.load_stl(io.BytesIO(stl_file.getvalue()), stl_in_mm)
-        bbs, couch_surface = None, None
-    except Exception as error:  # a bad file can fail in many ways
-        st.error(f"Could not read the STL file, showing the chosen shape. {error}")
+    prefix, rest_height, default_z = "", phantom_mesh.extents[2] / 2, 5
+    if stl_file is not None:
+        try:
+            phantom_mesh = phantom.load_stl(io.BytesIO(stl_file.getvalue()), stl_in_mm)
+            bbs = None
+            # Separate keys, so each file starts resting on the couch
+            prefix = f"stl_{stl_file.file_id}_{stl_in_mm}_"
+            rest_height = default_z = phantom_mesh.extents[2] / 2
+        except Exception as error:  # a bad file can fail in many ways
+            st.error(f"Could not read the STL file, showing the chosen shape. {error}")
+    with placement:
+        center, rotation = placement_inputs(prefix, rest_height, default_z)
+
+phantom_mesh.vertices = phantom.place(phantom_mesh.vertices, center, rotation)
+if bbs is not None:
+    bbs = phantom.place(bbs, center, rotation)
 
 settings = Settings(sag_table=sag_table, **inputs)
 actual = geometry.actual_values(settings)
@@ -141,7 +157,8 @@ plot_column, table_column = st.columns([2, 1])
 with plot_column:
     st.subheader("3D view")
     scene = build_scene(
-        machine, actual, sag, nominal["gantry"], phantom_mesh, bbs, couch_surface
+        machine, actual, sag, nominal["gantry"], phantom_mesh, bbs,
+        phantom.COUCH_SURFACE_Z,
     )
     view = st.radio("View", list(views.CAMERAS), horizontal=True)
     viewer.show(views.linac_3d(scene, view), key="view3d")

@@ -37,8 +37,11 @@ diameter; lying along the couch, tip toward G). The centre is given as x from
 the couch central axis, y from the couch origin and z above the couch surface,
 which is 5 cm below the isocentre with the couch at zero. Rotations are about the
 phantom centre: couch x, then y, then z. BB positions are measured from the
-phantom centre and move and rotate with it. An uploaded STL file is centred on
-the couch origin, and these controls do not apply to it.
+phantom centre and move and rotate with it.
+
+An uploaded STL file replaces the shape and has no BBs. The same position and
+rotation controls apply, using the centre of its bounding box, and it starts
+resting on the couch.
 
 ## Conventions
 
