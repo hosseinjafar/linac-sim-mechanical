@@ -67,7 +67,12 @@ couch facing the gantry:
 
 - Gantry: 0 is on top, 90 is to the right (clockwise facing the gantry)
 - Collimator: positive is counter-clockwise seen from the source (IEC 61217)
-- Couch: positive is counter-clockwise seen from above (IEC 61217)
+- Couch rotation (about Z): positive is counter-clockwise seen from above (IEC 61217)
+- Couch pitch (about X): positive raises the G end
+- Couch roll (about Y): positive lowers the B side
+
+The three couch rotations are centred on the isocentre and applied after the
+couch translations: roll first, then pitch, then rotation.
 
 **Field edges** `jaw_g`, `jaw_t`, `mlc_a`, `mlc_b` are distances from the
 central axis at the isocentre plane. Positive means away from the axis.

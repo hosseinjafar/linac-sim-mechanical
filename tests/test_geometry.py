@@ -53,3 +53,13 @@ def test_sag_interpolation(gantry, expected):
 def test_couch_translates_then_rotates():
     point = g.couch_to_fixed([1, 0, 0], 1, 0, 0, 90)
     np.testing.assert_allclose(point, [0, 2, 0], atol=1e-9)
+
+
+@pytest.mark.parametrize("point, pitch, roll, expected", [
+    ([0, 1, 0], 90, 0, [0, 0, 1]),  # G end goes up
+    ([1, 0, 0], 0, 90, [0, 0, -1]),  # B side goes down
+    ([1, 0, 0], 90, 90, [0, 1, 0]),  # roll first, then pitch
+])
+def test_couch_pitch_and_roll_about_isocentre(point, pitch, roll, expected):
+    moved = g.couch_to_fixed(point, 0, 0, 0, 0, pitch, roll)
+    np.testing.assert_allclose(moved, expected, atol=1e-9)

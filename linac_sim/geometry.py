@@ -13,7 +13,7 @@ import numpy as np
 
 from .config import SAG_TABLE_ANGLES, Machine, Param, Settings
 
-ANGLE_NAMES = ("gantry", "collimator", "couch_rotation")
+ANGLE_NAMES = ("gantry", "collimator", "couch_rotation", "couch_pitch", "couch_roll")
 
 
 def rot_x(deg):
@@ -68,9 +68,13 @@ def gantry_to_fixed(points, gantry_deg):
     return np.asarray(points) @ rot_y(gantry_deg).T
 
 
-def couch_to_fixed(points, x, y, z, rotation_deg):
-    """Translate along the couch axes, then rotate about the vertical isocentre axis."""
-    return (np.asarray(points) + [x, y, z]) @ rot_z(rotation_deg).T
+def couch_to_fixed(points, x, y, z, rotation_deg, pitch_deg=0.0, roll_deg=0.0):
+    """Translate along the couch axes, then rotate about the isocentre.
+
+    Roll (about Y) is applied first, then pitch (about X), then rotation (about Z).
+    """
+    matrix = rot_z(rotation_deg) @ rot_x(pitch_deg) @ rot_y(roll_deg)
+    return (np.asarray(points) + [x, y, z]) @ matrix.T
 
 
 def source_position(machine: Machine, sag_deg, gantry_deg):

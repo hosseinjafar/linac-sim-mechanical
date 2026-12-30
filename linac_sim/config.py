@@ -40,6 +40,8 @@ class Settings:
     couch_x: Param = _param()
     couch_y: Param = _param()
     couch_z: Param = _param()
-    couch_rotation: Param = _param()
+    couch_rotation: Param = _param()  # about Z
+    couch_pitch: Param = _param()  # about X
+    couch_roll: Param = _param()  # about Y
     # Head tilt at each of SAG_TABLE_ANGLES
     sag_table: tuple = (0.0, 0.0, 0.0, 0.0)

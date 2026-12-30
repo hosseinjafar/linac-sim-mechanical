@@ -28,7 +28,7 @@ def _to_gantry(points, actual):
     fixed = geometry.couch_to_fixed(
         points,
         actual["couch_x"], actual["couch_y"], actual["couch_z"],
-        actual["couch_rotation"],
+        actual["couch_rotation"], actual["couch_pitch"], actual["couch_roll"],
     )
     return fixed @ geometry.rot_y(actual["gantry"])
 

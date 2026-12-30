@@ -117,7 +117,9 @@ with st.sidebar:
             ("couch_x", "Couch X, lateral, + to B (cm)"),
             ("couch_y", "Couch Y, long, + to G (cm)"),
             ("couch_z", "Couch Z, + up (cm)"),
-            ("couch_rotation", "Couch rotation (deg)"),
+            ("couch_rotation", "Couch rotation, about Z (deg)"),
+            ("couch_pitch", "Couch pitch, about X, + G end up (deg)"),
+            ("couch_roll", "Couch roll, about Y, + B side down (deg)"),
         ):
             inputs[name] = param_inputs(name, label)
     st.header("Phantom")

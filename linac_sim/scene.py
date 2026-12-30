@@ -97,8 +97,18 @@ def build_scene(
         return geometry.couch_to_fixed(
             points,
             actual["couch_x"], actual["couch_y"], actual["couch_z"],
+            actual["couch_rotation"], actual["couch_pitch"], actual["couch_roll"],
+        )
+
+    def pedestal(points):
+        """The foot stays flat on the floor; the top follows the tilted couch."""
+        upright = geometry.couch_to_fixed(
+            points,
+            actual["couch_x"], actual["couch_y"], actual["couch_z"],
             actual["couch_rotation"],
         )
+        is_top = points[:, 2:] > points[:, 2].mean()
+        return np.where(is_top, on_couch(points), upright)
 
     # Gantry: drum and panel do not sag
     drum = trimesh.creation.cylinder(radius=55, height=40, sections=48)
@@ -134,7 +144,7 @@ def build_scene(
     floor = FLOOR_Z - actual["couch_z"]  # the pedestal stays on the floor
     add("Couch top", _moved(_box((-26, 26), (-150, 30), (couch_top - 4, couch_top)), on_couch),
         "#486581")
-    add("Couch base", _moved(_box((-15, 15), (-150, -110), (floor, couch_top - 4)), on_couch),
+    add("Couch base", _moved(_box((-15, 15), (-150, -110), (floor, couch_top - 4)), pedestal),
         "#627d98")
     add("Phantom", _moved(phantom, on_couch), "#e8b4bc", 0.35)
     if bbs is not None:
