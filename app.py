@@ -193,36 +193,39 @@ with panel_column:
 
 
 def opposed_image(name):
-    """Panel image with one set angle turned by 180 degrees."""
+    """Panel image and field corners with one set angle turned by 180 degrees."""
     param = getattr(settings, name)
     turned = replace(settings, **{name: replace(param, nominal=param.nominal + 180)})
     values = geometry.actual_values(turned)
     turned_sag = geometry.sag_angle(values["gantry"], settings.sag_table)
-    return imaging.simulate_panel_image(machine, values, turned_sag, phantom_mesh, bbs)
+    return (
+        imaging.simulate_panel_image(machine, values, turned_sag, phantom_mesh, bbs),
+        geometry.field_on_plane(machine, values, turned_sag, z=panel_z),
+    )
 
 
 outline = geometry.field_on_plane(machine, nominal, z=panel_z)
+current_corners = geometry.field_on_plane(machine, actual, sag, z=panel_z)
+gantry_image, gantry_corners = opposed_image("gantry")
+# The panel turns with the gantry, so mirror to line up the phantom
+gantry_image, gantry_corners = np.fliplr(gantry_image), gantry_corners * [-1, 1, 1]
+
 gantry_column, collimator_column = st.columns(2)
-for column, name, title, second in (
-    (
-        gantry_column, "gantry", "Gantry α and α + 180°",
-        # The panel turns with the gantry, so mirror to line up the phantom
-        np.fliplr(opposed_image("gantry")),
-    ),
-    (
-        collimator_column, "collimator", "Collimator θ and θ + 180°",
-        opposed_image("collimator"),
-    ),
+for column, label, symbol, second, second_corners, note in (
+    (gantry_column, "Gantry", "α", gantry_image, gantry_corners, " (mirrored A–B)"),
+    (collimator_column, "Collimator", "θ", *opposed_image("collimator"), ""),
 ):
     with column:
-        st.subheader(title)
+        st.subheader(f"{label} {symbol} and {symbol} + 180°")
         st.plotly_chart(
             views.overlay_view(
                 imaging.overlay_images(image, second),
                 imaging.pixel_centers(machine),
                 outline,
+                (
+                    (f"Green: {label.lower()} {symbol}", current_corners),
+                    (f"Purple: {label.lower()} {symbol} + 180°{note}", second_corners),
+                ),
             ),
-            key=f"overlay_{name}",
+            key=f"overlay_{label}",
         )
-        mirrored = ", mirrored A–B" if name == "gantry" else ""
-        st.caption(f"Red: current angle. Cyan: +180°{mirrored}. Grey or white: both agree.")

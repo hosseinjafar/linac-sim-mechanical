@@ -2,6 +2,8 @@
 
 import plotly.graph_objects as go
 
+from .imaging import OVERLAY_COLORS
+
 
 def beams_eye_view(nominal_corners, actual_corners):
     """Field outlines on the isocentre plane: B to the right, G at the top."""
@@ -33,26 +35,47 @@ def panel_view(image, centers, nominal_corners):
     return _finish_panel(figure, centers, nominal_corners, "panel")
 
 
-def overlay_view(rgb, centers, nominal_corners):
-    """Two superimposed panel images with the nominal field outline."""
+def overlay_view(rgb, centers, nominal_corners, fields):
+    """Two superimposed panel images with their field edges and a legend.
+
+    fields holds (label, corners) for the first and second image.
+    """
     step = centers[1] - centers[0]
     figure = go.Figure(go.Image(
         z=(rgb * 255).round().astype("uint8"),
         x0=centers[0], dx=step, y0=centers[0], dy=step,
     ))
-    return _finish_panel(figure, centers, nominal_corners, "overlay")
+    # The second line is narrower and dashed, so both show when they coincide
+    for (label, corners), color, line in zip(
+        fields, OVERLAY_COLORS, ({"width": 7}, {"width": 4, "dash": "dash"})
+    ):
+        rgb_color = "rgb({}, {}, {})".format(*(round(255 * c) for c in color))
+        _add_outline(figure, corners, label, {"color": rgb_color, **line})
+    figure.add_trace(go.Scatter(
+        x=[None], y=[None], mode="markers", name="Grey/white: both images agree",
+        marker={"color": "#999999", "symbol": "square", "size": 12},
+    ))
+    figure = _finish_panel(figure, centers, nominal_corners, "overlay", "dot")
+    figure.update_layout(legend={"orientation": "h", "y": 1.02, "yanchor": "bottom"})
+    return figure
 
 
-def _finish_panel(figure, centers, nominal_corners, revision):
-    closed = list(nominal_corners) + [nominal_corners[0]]
+def _add_outline(figure, corners, name, line):
+    closed = list(corners) + [corners[0]]
     figure.add_trace(go.Scatter(
         x=[c[0] for c in closed],
         y=[c[1] for c in closed],
         mode="lines",
-        name="Nominal",
-        line={"dash": "dash", "color": "#f2c200"},
+        name=name,
+        line=line,
         showlegend=True,
     ))
+
+
+def _finish_panel(figure, centers, nominal_corners, revision, dash="dash"):
+    _add_outline(
+        figure, nominal_corners, "Nominal field", {"dash": dash, "color": "#f2c200"}
+    )
     half = centers[-1] + (centers[1] - centers[0]) / 2
     figure.update_xaxes(title="A  <  X on panel (cm)  >  B", range=[-half, half], constrain="domain")
     figure.update_yaxes(

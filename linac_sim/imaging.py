@@ -13,6 +13,8 @@ PANEL_PIXELS = 400
 PHANTOM_MU = 0.05
 BB_MU = 1.5
 BB_RADIUS = 0.25
+# RGB green and purple. They add up to white, so matching images look grey
+OVERLAY_COLORS = ((0.4, 0.85, 0.15), (0.6, 0.15, 0.85))
 
 
 def pixel_centers(machine, pixels=PANEL_PIXELS):
@@ -122,6 +124,7 @@ def simulate_panel_image(
 def overlay_images(first, second):
     """Return an RGB array comparing two panel images.
 
-    The first image is red and the second cyan, so where they agree is grey.
+    The first image is green and the second purple, so where they agree is grey.
     """
-    return np.stack([first, second, second], axis=-1)
+    green, purple = np.array(OVERLAY_COLORS)
+    return first[..., None] * green + second[..., None] * purple
