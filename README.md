@@ -27,8 +27,19 @@ streamlit run app.py
 | `linac_sim/viewer.py` | 3D plot that keeps your camera angle | Done |
 | `linac_sim/phantom.py` | Cube and cylinder with BBs, STL import | Done |
 | `linac_sim/imaging.py` | Panel image and overlay | Done |
+| `linac_sim/export.py` | Raw panel image export | Done |
 | `linac_sim/io_excel.py` | Excel import and export | To do |
 | `tests/` | Hand-calculated checks | Geometry and 3D scene |
+
+## Image export
+
+The download button gives a zip with three `.npy` files: the current image,
+gantry + 180 and collimator + 180. Each is a 400 x 400 float array on the 40 cm
+panel, from 0 (no beam) to 1 (open beam). Rows go from T to G and columns from
+A to B, as the panel records them.
+
+Files are named `G_{gantry}_C_{collimator}_T_{couch rotation}.npy`, using the
+set angles (without gain or offset) written from 0 up to 360.
 
 ## Phantom
 

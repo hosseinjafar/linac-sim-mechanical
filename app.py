@@ -3,11 +3,10 @@
 import io
 from dataclasses import replace
 
-import numpy as np
 import pandas as pd
 import streamlit as st
 
-from linac_sim import geometry, imaging, phantom, viewer, views
+from linac_sim import export, geometry, imaging, phantom, viewer, views
 from linac_sim.config import SAG_TABLE_ANGLES, Machine, Param, Settings
 from linac_sim.scene import build_scene
 
@@ -207,13 +206,12 @@ def opposed_image(name):
 outline = geometry.field_on_plane(machine, nominal, z=panel_z)
 current_corners = geometry.field_on_plane(machine, actual, sag, z=panel_z)
 gantry_image, gantry_corners = opposed_image("gantry")
-# The panel turns with the gantry, so mirror to line up the phantom
-gantry_image, gantry_corners = np.fliplr(gantry_image), gantry_corners * [-1, 1, 1]
+collimator_image, collimator_corners = opposed_image("collimator")
 
 gantry_column, collimator_column = st.columns(2)
-for column, label, symbol, second, second_corners, note in (
-    (gantry_column, "Gantry", "α", gantry_image, gantry_corners, " (mirrored A–B)"),
-    (collimator_column, "Collimator", "θ", *opposed_image("collimator"), ""),
+for column, label, symbol, second, second_corners in (
+    (gantry_column, "Gantry", "α", gantry_image, gantry_corners),
+    (collimator_column, "Collimator", "θ", collimator_image, collimator_corners),
 ):
     with column:
         st.subheader(f"{label} {symbol} and {symbol} + 180°")
@@ -224,8 +222,26 @@ for column, label, symbol, second, second_corners, note in (
                 outline,
                 (
                     (f"Green: {label.lower()} {symbol}", current_corners),
-                    (f"Purple: {label.lower()} {symbol} + 180°{note}", second_corners),
+                    (f"Purple: {label.lower()} {symbol} + 180°", second_corners),
                 ),
             ),
             key=f"overlay_{label}",
         )
+
+st.subheader("Export raw panel images")
+g, c, t = (nominal[name] for name in ("gantry", "collimator", "couch_rotation"))
+raw_images = {
+    export.image_name(g, c, t): image,
+    export.image_name(g + 180, c, t): gantry_image,
+    export.image_name(g, c + 180, t): collimator_image,
+}
+st.download_button(
+    "Download images (.zip)",
+    export.zip_npy(raw_images),
+    file_name=f"{export.image_name(g, c, t)}.zip",
+    mime="application/zip",
+)
+st.caption(
+    ", ".join(f"{name}.npy" for name in raw_images)
+    + ". T is the couch rotation. Rows go from T to G, columns from A to B."
+)
