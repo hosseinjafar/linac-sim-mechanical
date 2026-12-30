@@ -210,7 +210,7 @@ collimator_image, collimator_corners = opposed_image("collimator")
 
 gantry_column, collimator_column = st.columns(2)
 for column, label, symbol, second, second_corners in (
-    (gantry_column, "Gantry", "α", gantry_image, gantry_corners),
+    (gantry_column, "Gantry", "θ", gantry_image, gantry_corners),
     (collimator_column, "Collimator", "θ", collimator_image, collimator_corners),
 ):
     with column:
