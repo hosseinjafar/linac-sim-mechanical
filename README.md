@@ -33,6 +33,9 @@ streamlit run app.py
 
 ## Web demo (GitHub Pages)
 
+The live project can be viewed here:
+[https://hosseinjafar.github.io/linac-sim-mechanical/](https://hosseinjafar.github.io/linac-sim-mechanical/)
+
 `python build_demo.py` writes `docs/index.html`, which runs the app in the
 browser with [stlite](https://github.com/whitphx/stlite). It needs internet
 access to load. Rebuild and commit it after changing the app.
