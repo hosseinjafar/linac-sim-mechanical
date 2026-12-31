@@ -15,7 +15,7 @@ PAGE = """<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Linac gravity simulator (demo)</title>
+  <title>Linac mechanical simulator (demo)</title>
   <link rel="stylesheet" href="{stlite}/stlite.css">
 </head>
 <body>

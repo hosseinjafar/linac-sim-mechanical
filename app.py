@@ -10,8 +10,8 @@ from linac_sim import export, geometry, imaging, phantom, viewer, views
 from linac_sim.config import SAG_TABLE_ANGLES, Machine, Param, Settings
 from linac_sim.scene import build_scene
 
-st.set_page_config(page_title="Linac gravity simulator", layout="wide")
-st.title("Linac gravity simulator")
+st.set_page_config(page_title="Linac mechanical simulator", layout="wide")
+st.title("Linac mechanical simulator")
 
 machine = Machine()
 defaults = Settings()
