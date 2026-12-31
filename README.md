@@ -1,9 +1,21 @@
 # Linac mechanical simulator
 
 A simple mechanical linac model for studying how gravity (gantry sag and
-collimator errors) changes the radiation field size, position and rotation.
+collimator errors) changes the radiation field size, position and rotation. For every parameter in the linac simulation, we can set off-set and gain, allowing us to simulate sub-optimalities in the linac components and seeing how field size and images are impacted.
 
 ![Linac mechanical simulator](data/image.png)
+
+The current linac parameters:
+
+| Component | Parameters | Notes |
+|---|---|---|
+| **Gantry** | Angle; sag; angle offset and gain | Sag values at 0°, 90°, 180° and 270°, plus sag offset and gain |
+| **Collimator** | Angle; Jaw G; Jaw T; MLC A; MLC B | Each component has offset and gain; jaw and MLC values are positions |
+| **Couch** | Rotation about Z; pitch about X; roll about Y; translations X, Y and Z | Rotation, pitch, roll and translations have offset and gain |
+| **Imaging panel** | Position; offset and gain; gantry rotation | — |
+| **Phantom** | Shape; centre position X, Y and Z; X-, Y- and Z-axis rotations; BB positions | Cube: length, width and height. Cylinder: length and diameter. STL: uploaded shape. Also BB size and attenuation |
+| **Field edges** | `jaw_g`; `jaw_t`; `mlc_a`; `mlc_b` | Distance from the central axis: G jaw, T jaw, A MLC and B MLC, respectively |
+| **Geometry** | Source-to-axis distance (SAD); source-to-panel distance; sag pivot Y and Z; panel size and resolution | — |
 
 ## Install and run
 
