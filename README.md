@@ -31,6 +31,12 @@ streamlit run app.py
 | `linac_sim/io_excel.py` | Excel import and export | To do |
 | `tests/` | Hand-calculated checks | Geometry and 3D scene |
 
+## Web demo (GitHub Pages)
+
+`python build_demo.py` writes `docs/index.html`, which runs the app in the
+browser with [stlite](https://github.com/whitphx/stlite). It needs internet
+access to load. Rebuild and commit it after changing the app.
+
 ## Image export
 
 The download button gives a zip with three `.npy` files: the current image,
